@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SPECTRA-Q | Tactical Comm & EW Dashboard</title>
+<style>
+  body { background:#070b14; color:#e2e8f0; font-family:Consolas,monospace; padding:20px; }
+  header { display:flex; justify-content:space-between; border-bottom:1px solid #1e293b; padding-bottom:12px; margin-bottom:20px; flex-wrap:wrap; }
+  h1 { color:#38bdf8; font-size:1.4rem; }
+  .credits { color:#4ade80; font-size:0.85rem; text-align:right; }
+  .grid { display:grid; grid-template-columns:1.3fr 1fr; gap:18px; }
+  @media(max-width:850px){ .grid{ grid-template-columns:1fr; } }
+  .card { background:#0f172a; border:1px solid #1e293b; border-radius:8px; padding:16px; }
+  canvas { width:100%; height:340px; background:#04070d; border:1px solid #1e293b; border-radius:6px; }
+  button { background:#38bdf8; color:#04070d; border:none; padding:10px 14px; font-weight:bold; border-radius:5px; cursor:pointer; margin:10px 8px 0 0; }
+  button.jam { background:#f43f5e; color:#fff; }
+  .box { background:#090e1a; border-left:4px solid #38bdf8; padding:10px; margin-bottom:12px; font-size:0.9rem; }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>SPECTRA-Q // COGNITIVE TACTICAL MESH</h1><small>Anti-Jamming EW, MANET Routing & Post-Quantum Messenger</small></div>
+  <div class="credits"><strong>Istiak Abir & Nusrat Jahan Orin</strong><br><small>Department of ICE, BAUET</small></div>
+</header>
+<div class="grid">
+  <div class="card">
+    <canvas id="meshCanvas" width="560" height="340"></canvas>
+    <button onclick="runSim(false)">Transmit PQC Payload</button>
+    <button class="jam" onclick="runSim(true)">Simulate Jamming & Node Loss</button>
+  </div>
+  <div class="card">
+    <div class="box" id="m8"><strong>MODULE 8 (PQC + STEGO):</strong> Standby</div>
+    <div class="box" id="m1" style="border-color:#4ade80;"><strong>MODULE 1 (COGNITIVE EW):</strong> Channel 2412 MHz Clear</div>
+    <div class="box" id="m3" style="border-color:#fbbf24;"><strong>MODULE 3 (MANET MESH):</strong> Mesh Topology Ready</div>
+  </div>
+</div>
+<script>
+const c = document.getElementById('meshCanvas'), ctx = c.getContext('2d');
+const nodes = { HQ:{x:60,y:170}, Relay:{x:240,y:70}, UAV:{x:240,y:270}, Squad:{x:400,y:170}, Recon:{x:510,y:170} };
+function draw(jammed){
+  ctx.clearRect(0,0,560,340);
+  const links = jammed ? [['HQ','Relay'],['Relay','Squad'],['Squad','Recon']] : [['HQ','UAV'],['UAV','Squad'],['Squad','Recon']];
+  ctx.strokeStyle = jammed ? '#f43f5e' : '#38bdf8'; ctx.lineWidth = 2.5;
+  links.forEach(([a,b])=>{ ctx.beginPath(); ctx.moveTo(nodes[a].x,nodes[a].y); ctx.lineTo(nodes[b].x,nodes[b].y); ctx.stroke(); });
+  Object.entries(nodes).forEach(([k,p])=>{
+    ctx.fillStyle = (jammed && k==='UAV') ? '#f43f5e' : '#4ade80';
+    ctx.beginPath(); ctx.arc(p.x,p.y,8,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#e2e8f0'; ctx.fillText(k, p.x-15, p.y-12);
+  });
+}
+function runSim(jammed){
+  draw(jammed);
+  document.getElementById('m8').innerHTML = `<strong>MODULE 8 (PQC + STEGO):</strong> Encrypted via CRYSTALS-Kyber-768 & embedded in recon_tile.png`;
+  document.getElementById('m1').innerHTML = jammed
+    ? `<strong>MODULE 1 (COGNITIVE EW):</strong> <span style="color:#f43f5e;">2412 MHz JAMMED!</span> Hopped to <strong>5180 MHz</strong>`
+    : `<strong>MODULE 1 (COGNITIVE EW):</strong> Spectrum Clear (2412 MHz, SNR: 28.4 dB)`;
+  document.getElementById('m3').innerHTML = jammed
+    ? `<strong>MODULE 3 (MANET MESH):</strong> UAV-Node Compromised! Rerouted: <strong>HQ -> Relay -> Squad -> Recon</strong> (29 ms)`
+    : `<strong>MODULE 3 (MANET MESH):</strong> Optimal Path: <strong>HQ -> UAV -> Squad -> Recon</strong> (24 ms)`;
+}
+draw(false);
+</script>
+</body>
+</html>
